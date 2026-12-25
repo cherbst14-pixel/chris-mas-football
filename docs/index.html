@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Chris-mas Football</title>
+<meta name="description" content="A Christmas pocket football game in the style of the 1970s handhelds. Run, pass and kick through the Twelve Days of Chris-mas season.">
+<meta property="og:title" content="Merry Chris-mas Football"><meta property="og:description" content="A pocket football game for Christmas. Tap to play."><meta property="og:image" content="https://cherbst14-pixel.github.io/chris-mas-football/preview.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8f1420"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chris-mas">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Oxanium:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#8f1420;--deep:#6d0c17;--cream:#f3eee0;--ink:#1c1a17;--green:#0d8a4f;--blue:#1c78c8;--key:#d3202b;--gold:#ffd23f;--u:clamp(44px,min(calc((min(100vw,470px) - 66px)/5.25),calc((100dvh - 372px)/3.1)),78px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--red);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#knit{position:fixed;inset:0;width:100%;height:100%}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#toy{position:relative;height:100%;max-width:470px;margin:auto;padding:22px 7px 7px;display:flex}
+#body{position:relative;flex:1;display:flex;flex-direction:column;gap:9px;padding:15px 11px 10px;border-radius:26px 26px 20px 20px;background:linear-gradient(100deg,#fffdf4,var(--cream) 40%,#ddd6c3);box-shadow:inset 0 0 0 2px #fff,inset 0 -5px 0 #c9c1ac,0 8px 0 #4b0710}
+#wire{position:absolute;left:0;right:0;top:-15px;width:100%;height:40px;pointer-events:none;overflow:visible;z-index:2}
+#screen{background:var(--green);border-radius:20px;padding:8px 9px 7px;box-shadow:0 0 0 3px #d8d1be,0 0 0 5px #fffdf5,0 0 0 7px #cfc8b4,inset 0 5px 0 #0a6c3d;color:#fff}
+#read{display:grid;grid-template-columns:repeat(3,1fr);gap:0 3px;text-align:center;font:600 13px/1.25 Barlow,sans-serif}
+#read span{color:#c6ecd8;white-space:nowrap}#read .on{color:#fff;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:2px}
+#read canvas{width:100%;height:clamp(30px,5.4dvh,42px);background:#0a0b0d;display:block}
+#field{display:block;width:100%;height:clamp(118px,25dvh,215px);margin-top:4px;background:#0a0b0d;border-left:5px solid #2f8fe0;border-right:5px solid #2f8fe0}
+#msg{min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:clamp(15px,4.4vw,18px);line-height:1.15;padding-top:5px}
+#panel{background:#15171a;border-radius:14px;padding:9px;display:flex;justify-content:space-between;gap:8px;box-shadow:inset 0 3px 0 #000}
+#toy.lefty #panel{flex-direction:row-reverse}
+.keys{display:grid;grid-template-columns:repeat(2,var(--u));grid-auto-rows:var(--u);gap:5px}
+#pad{display:grid;grid-template-columns:repeat(3,var(--u));grid-template-rows:repeat(3,var(--u));gap:5px;touch-action:none}
+.k{position:relative;border-radius:9px;color:#fff;font:800 clamp(17px,5.2vw,25px)/1 Oxanium,sans-serif;touch-action:none;display:grid;place-content:center;justify-items:center;gap:3px;padding:0;background:var(--blue);box-shadow:inset 0 2px 0 #7fc0f4,inset 0 -5px 0 #0f528f}
+.k small{font:600 13px/1 Barlow,sans-serif}
+#pad .k{background:var(--key);box-shadow:inset 0 2px 0 #ff8a86,inset 0 -5px 0 #8f0c16}
+#pad svg{width:46%;fill:#fff;display:block;margin:auto}#pad .k{place-content:stretch;align-items:center}
+.k.dn{transform:translateY(2px);filter:brightness(1.25)}
+.k.hot{outline:3px solid var(--gold);outline-offset:-1px}
+#snd{background:#f3c60e;color:#2a2200;box-shadow:inset 0 2px 0 #fff0a0,inset 0 -5px 0 #a88500;font:700 14px/1.1 Barlow,sans-serif}#snd.off{background:#77704f;color:#fff;box-shadow:inset 0 -5px 0 #4c472f}
+#menu{background:#3a3f46;font:700 14px/1.1 Barlow,sans-serif;box-shadow:inset 0 2px 0 #727b86,inset 0 -5px 0 #1f2226}
+#grille{flex:1 1 0;min-height:0;max-height:150px;margin:0 10px;background:repeating-linear-gradient(#0000 0 6px,#c4bca6 6px 8px,#fffdf5 8px 9px)}
+#plate{background:#101113;color:#fffdf4;text-align:center;font:800 clamp(16px,5.3vw,24px)/1 Oxanium,sans-serif;padding:10px 4px 8px;border-radius:5px;white-space:nowrap}
+.sheet{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--red);z-index:5;color:#fff6e6;touch-action:pan-y}
+.sheet[hidden]{display:none}
+.in{max-width:520px;margin:auto;padding:22px 18px 34px;display:grid;gap:14px}
+h1,h2{font-family:Oxanium,sans-serif;font-weight:800;margin:0;line-height:1.05;text-wrap:balance}h1{font-size:clamp(34px,10.4vw,48px)}h2{font-size:30px}
+p{margin:0}
+#hero{display:block;width:100%;height:clamp(190px,36dvh,330px)}
+.b{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:9px 16px;border-radius:11px;text-align:left;font-weight:700;font-size:18px;background:var(--cream);color:var(--ink);box-shadow:inset 0 -4px 0 #cbc3ad}
+.b small{font-size:14px;font-weight:600;color:#5a5346;text-align:right}
+.b.go{background:var(--gold);box-shadow:inset 0 -4px 0 #bd9000;font-size:20px;min-height:62px}.b.go small{color:#4e3d00}
+.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.two .b{justify-content:center;text-align:center;font-size:16px;padding:8px 5px}
+.b.dim{background:var(--deep);color:#fff6e6;box-shadow:none}.b.dim small{color:#f0c9c4}
+.day{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid #b5404a}.day canvas{width:52px;height:52px;background:#0a0b0d;border-radius:9px}
+.day b{display:block;font-size:18px;line-height:1.2}.day>div span,.day>span{font-size:15px;color:#ffd9d3}.day.lock{opacity:.62}.day .b{width:auto;min-height:46px;font-size:16px}
+.set{display:grid;gap:6px}.seg{display:flex;gap:4px;background:var(--deep);padding:4px;border-radius:11px}.seg button{flex:1;min-height:46px;border-radius:8px;background:none;font-weight:700;padding:4px;line-height:1.1}.seg button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.how{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px 14px;align-items:center}.how i{font:800 20px/1 Oxanium,sans-serif;background:var(--blue);border-radius:8px;height:48px;display:grid;place-content:center}.how i.r{background:var(--key)}.how i.r svg{width:22px;fill:#fff}.how canvas{width:62px;height:48px;background:#0a0b0d;border-radius:8px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;text-align:center;gap:10px;font-weight:700}.score b{display:block;font:800 68px/1 Oxanium,sans-serif}
+.cmp{display:grid;grid-template-columns:3.6em 1fr 3.6em;gap:6px 8px;font-weight:600;border-top:1px solid #b5404a;padding-top:12px}.cmp :nth-child(3n+2){text-align:center;color:#ffd9d3}.cmp :nth-child(3n){text-align:right}
+#tree{display:block;width:min(100%,330px);margin:auto}.tro{display:grid;grid-template-columns:20px minmax(0,1fr);gap:9px 11px;align-items:start}.tro i{width:18px;height:18px;border-radius:50%;margin-top:3px;background:#4f0810;border:2px solid #b5404a}.tro .no{color:#f0c9c4}
+textarea{width:100%;min-height:118px;border:0;border-radius:11px;padding:11px;font:600 16px/1.35 Barlow,sans-serif;background:#fff6e6;color:var(--ink);-webkit-user-select:text;user-select:text;overflow-wrap:anywhere;resize:none}textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.tip{font-size:15px;color:#ffd9d3}
+.flakes i{position:fixed;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translate(24px,105vh)}}
+@media(prefers-reduced-motion:reduce){.flakes{display:none}}
+@media(max-height:600px) and (orientation:portrait){#grille{display:none}#msg{min-height:34px}#body{gap:7px}}
+@media(orientation:landscape) and (max-height:520px){
+ :root{--u:clamp(44px,min(calc((100vw - 300px)/6.6),calc((100dvh - 78px)/3.2)),84px)}
+ #toy{max-width:none;padding:16px 8px 6px}#body{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px}
+ #panel{display:contents}#panel>.keys,#panel>#pad{background:#15171a;padding:7px;border-radius:12px}#panel>.keys{grid-area:1/1}#screen{grid-area:1/2}#panel>#pad{grid-area:1/3}
+ #toy.lefty .keys{grid-area:1/3}#toy.lefty #pad{grid-area:1/1}#grille,#plate{display:none}#field{height:44dvh}}
+</style></head><body>
+<canvas id="knit" aria-hidden="true"></canvas>
+<div id="toy"><div id="body">
+ <svg id="wire" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+ <div id="screen">
+  <div id="read"><span data-l="0">Down</span><span data-l="0">Field position</span><span data-l="0">Yards to go</span>
+   <canvas id="r0" role="img"></canvas><canvas id="r1" role="img"></canvas><canvas id="r2" role="img"></canvas>
+   <span data-l="1">Home</span><span data-l="1" id="tl">Time remaining</span><span data-l="1">Visitor</span></div>
+  <canvas id="field" role="img" aria-label="Football field"></canvas>
+  <div id="msg" role="status" aria-live="polite"></div>
+ </div>
+ <div id="panel">
+  <div class="keys">
+   <button class="k" data-k="ST">ST<small>Status</small></button><button class="k" data-k="SC">SC<small>Score</small></button>
+   <button class="k" data-k="P" id="kP">P<small id="pl">Pass</small></button><button class="k" data-k="K" id="kK">K<small>Kick</small></button>
+   <button class="k" id="snd" aria-pressed="true">Sound</button><button class="k" id="menu">Menu</button>
+  </div>
+  <div id="pad">
+   <button class="k" data-k="U" style="grid-area:1/2" aria-label="Up"><svg viewBox="0 0 10 10"><path d="M5 1 9.5 9H.5z"/></svg></button>
+   <button class="k" data-k="L" style="grid-area:2/1" aria-label="Left"><svg viewBox="0 0 10 10"><path d="M1 5 9 .5v9z"/></svg></button>
+   <button class="k" data-k="R" style="grid-area:2/3" aria-label="Right"><svg viewBox="0 0 10 10"><path d="M9 5 1 .5v9z"/></svg></button>
+   <button class="k" data-k="D" style="grid-area:3/2" aria-label="Down"><svg viewBox="0 0 10 10"><path d="M5 9 9.5 1H.5z"/></svg></button>
+  </div>
+ </div>
+ <div id="grille"></div>
+ <div id="plate">CHRIS-MAS FOOTBALL</div>
+</div></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true"></div>
+<script>
+// Chris-mas Football: rules only. No drawing, no sound. State is plain JSON so a game can be saved.
+// Yards run 0..100 in the direction the offense is going. The lit field shows 10 of them;
+// a runner who leaves the far edge comes back on the near edge, like the 1970s handhelds.
+const FB = (() => {
+  const R = Math.random, ri = (a, b) => a + Math.floor(R() * (b - a + 1)), pick = a => a[Math.floor(R() * a.length)];
+  const TEAMS = [
+    { id: 'partridge', name: 'Partridges', count: '1', spd: .84, run: .88, pass: .15, tag: 'Would rather be in a pear tree' },
+    { id: 'dove', name: 'Turtle Doves', count: '2', spd: .87, run: .9, pass: .25, tag: 'Peaceful until kickoff' },
+    { id: 'hen', name: 'French Hens', count: '3', spd: .9, run: .92, pass: .2, tag: 'Très physical up front' },
+    { id: 'caller', name: 'Calling Birds', count: '4', spd: .93, run: .94, pass: .55, tag: 'They call pass plays all day' },
+    { id: 'ring', name: 'Golden Rings', count: '5', spd: .96, run: .96, pass: .3, tag: 'Already dressed for a title' },
+    { id: 'goose', name: 'Geese a-Laying', count: '6', spd: .99, run: .98, pass: .2, tag: 'Lay eggs, and big hits' },
+    { id: 'swan', name: 'Swans a-Swimming', count: '7', spd: 1.02, run: 1.03, pass: .35, tag: 'Smooth on a wet field' },
+    { id: 'cow', name: 'Maids a-Milking', count: '8', spd: 1.04, run: .98, pass: .15, tag: 'They brought the cows' },
+    { id: 'lady', name: 'Ladies Dancing', count: '9', spd: 1.07, run: 1.08, pass: .35, tag: 'Best footwork in the league' },
+    { id: 'lord', name: 'Lords a-Leaping', count: '10', spd: 1.1, run: 1.1, pass: .4, tag: 'They get up for every ball' },
+    { id: 'piper', name: 'Pipers Piping', count: '11', spd: 1.13, run: 1.1, pass: .3, tag: 'Loud, and in your ear hole' },
+    { id: 'drummer', name: 'Drummers Drumming', count: '12', spd: 1.17, run: 1.14, pass: .35, tag: 'The Chris-mas Bowl' }
+  ];
+  const DT = [.45, .36, .295], CT = [.30, .235, .195], KS = [.85, 1.1, 1.4];
+
+  const human = (G, t) => t === 0 || G.mode === 'two';
+  const team = (G, t) => t === 0 ? 'Cringles' : G.mode === 'two' ? 'Visitors' : TEAMS[G.opp].name;
+  const yard = G => G.base + G.page * 10 + G.run.c;
+  const ev = (G, k, d) => { G.ev.push([k, d]); };
+  const at = (G, c, r) => G.def.find(d => d.c === c && d.r === r);
+  const newStat = () => ({ plays: 0, run: 0, pass: 0, att: 0, comp: 0, pick: 0, td: 0, long: 0 });
+
+  function create(o) {
+    const G = {
+      v: 1, mode: o.mode, opp: o.opp | 0, lvl: o.lvl | 0, watch: !!o.watch, gifts: !!o.gifts, qlen: o.qlen || 70, scale: 900 / (o.qlen || 70),
+      score: [0, 0], q: 1, t: o.qlen || 70, first: R() < .5 ? 0 : 1, pos: 0, ball: 25, down: 1, togo: 10, los: 25, fd: 35,
+      base: 23, page: 0, type: 'run', run: { c: 1, r: 1 }, def: [], rec: null, fly: null, gift: null, ot: null, ctrl: 'off',
+      phase: 'dead', msg: '', wait: 1.6, nx: null, holder: 0, st: [newStat(), newStat()], ev: [], feats: {}, view: ''
+    };
+    if (o.mode === 'drill') {
+      G.score = [17, 21]; G.q = 4; G.t = 75; G.scale = 120 / 75; G.first = 0;
+      G.msg = 'Down 4, two minutes left. Go win it, Chris!'; G.nx = { k: 'line', pos: 0, ball: 35 }; G.wait = 2.4;
+    } else {
+      G.msg = G.first ? 'Cringles kick off' : 'Cringles will receive'; G.nx = { k: 'kick', to: G.first };
+    }
+    G.pos = G.first; G.def = []; G.run = null; ev(G, 'start');
+    return G;
+  }
+
+  const fresh = G => { G.down = 1; G.togo = Math.min(10, 100 - G.ball); };
+  const dead = (G, msg, w, nx) => { G.phase = 'dead'; G.msg = msg; G.wait = w; G.nx = nx; G.fly = null; };
+
+  // A possession just ended. In the drill that is the game; in overtime teams swap from the 25.
+  function poss(G, nx) {
+    if (G.mode === 'drill') return { k: 'over' };
+    if (G.ot) {
+      G.ot.n++;
+      if (G.ot.n % 2 === 0 && G.score[0] !== G.score[1]) return { k: 'over' };
+      return { k: 'line', pos: 1 - G.pos, ball: 75 };
+    }
+    return nx;
+  }
+
+  function line(G, type) {
+    G.type = type; G.page = 0; G.fly = null; G.gift = null; G.passed = false; G.caught = false; G.power = 0; G.freeze = 0; G.anim = null; G.cel = 0;
+    G.ctrl = human(G, G.pos) ? 'off' : G.watch ? 'watch' : 'def';
+    G.ball = Math.max(2, Math.min(99, G.ball));
+    G.los = G.ball; G.fd = Math.min(100, G.ball + G.togo);
+    G.run = { c: 1, r: 1 };
+    if (type === 'ret') {
+      G.base = G.ball - 1; G.los = -9; G.fd = -9; G.rec = null;
+      G.def = [[5, 0], [6, 2], [7, 1], [8, ri(0, 2)], [9, 1]].map(([c, r]) => ({ c, r }));
+    } else {
+      G.base = G.ball - 2;
+      const goal = 100 - G.base, L = goal <= 5 ? 3 : 4, back = ri(0, 2);
+      // Usually one running lane starts open. Three across is a goal-line or short-yardage look.
+      const wall = goal <= 6 || G.togo <= 2 ? R() < .5 : R() < (G.ctrl === 'def' ? .1 : .22);
+      G.def = [0, 1, 2].filter(r => wall || r !== back).map(r => ({ c: L + (R() < .3 && L > 3 ? 1 : 0), r }));
+      G.lb = G.def.length;
+      G.def.push({ c: Math.min(6, Math.max(goal, 5)) + (goal > 8 ? ri(0, 1) : 0), r: ri(0, 2) });
+      const deep = Math.min(8, Math.max(goal + 1, 8));
+      if (!wall && (G.ctrl !== 'def' ? G.lvl > 0 || goal <= 6 : G.lvl === 2 && goal > 6)) G.def.push({ c: deep, r: (G.def[2].r + ri(1, 2)) % 3 });
+      if (G.ctrl !== 'def' || G.lvl === 0 || R() < .55) G.def.push({ c: Math.min(9, deep + 1), r: ri(0, 2) });
+      G.rec = { c: 3, r: pick([0, 2]), goal: ri(5, 8), t: .3 };
+      if (at(G, 3, G.rec.r)) G.rec.c = 2;
+      if (G.ctrl === 'off' && G.gifts && type === 'run' && R() < .24) {
+        for (let i = 0; i < 9 && !G.gift; i++) { const c = ri(4, 8), r = ri(0, 2); if (!at(G, c, r)) G.gift = { c, r }; }
+      }
+    }
+    G.me = G.ctrl === 'def' ? G.lb : -1;
+    G.dt = .5; G.ct = .4; G.cd = 0; G.lock = .35; G.live = 0;
+    G.auto = G.ctrl === 'off' ? 0 : 1.5;
+    G.plan = G.ctrl !== 'off' && type !== 'ret' && R() < TEAMS[G.opp].pass + (G.togo > 7 && G.down > 2 ? .25 : 0);
+    G.phase = G.mode === 'two' && G.holder !== G.pos ? 'handoff' : 'pre';
+    const o = ['', '1st', '2nd', '3rd', '4th'][G.down] + (G.ball + G.togo >= 100 ? ' and goal' : ' and ' + G.togo);
+    G.msg = type === 'two' ? (G.ctrl === 'off' ? 'Two-point try. Get in there!' : 'They are going for two') :
+      type === 'ret' ? 'You have the kick. Tap to return it!' :
+      G.ctrl !== 'off' ? o + ' for the ' + team(G, G.pos) :
+      G.down === 4 ? o + '. ' + (canFG(G) ? 'K for a field goal' : G.ot ? 'Go for it!' : 'K to punt') : o;
+    ev(G, 'line');
+  }
+  const canFG = G => G.type === 'run' && G.ball >= 60;
+  const canPunt = G => G.type === 'run' && !canFG(G) && G.down === 4 && !G.ot && G.mode !== 'drill';
+
+  function snap(G) { G.phase = 'live'; G.live = 0; G.msg = ''; ev(G, 'snap'); }
+
+  function kickoff(G, to) {
+    G.pos = to; G.down = 1; G.togo = 10;
+    if (human(G, to)) { G.ball = ri(5, 17); line(G, 'ret'); }
+    else { G.ball = ri(22, 42); fresh(G); line(G, 'run'); }
+  }
+
+  function punt(G) {
+    const y = G.ball + ri(34, 50), to = 1 - G.pos, d = Math.min(y, 100) - G.ball;
+    ev(G, 'punt'); G.anim = { k: 'punt' };
+    let b = 100 - y, nx;
+    if (b <= 0) nx = { k: 'line', pos: to, ball: 20 };
+    else if (human(G, to)) nx = { k: 'ret', pos: to, ball: Math.max(3, b) };
+    else nx = { k: 'line', pos: to, ball: Math.min(90, b + ri(0, 8)) };
+    dead(G, b <= 0 ? 'Punt into the end zone, touchback' : d + '-yard punt', 1.7, poss(G, nx));
+  }
+
+  function startKick(G, xp) {
+    const dist = xp ? 20 : 117 - G.ball;
+    G.phase = 'kick'; G.type = xp ? 'xp' : 'fg'; G.lock = .3;
+    G.kick = { xp, dist, x: 0, dir: 1, w: xp ? .2 : Math.max(.07, .2 - (dist - 20) / 37 * .13), spd: KS[G.lvl] * (xp ? .9 : 1), cpu: !human(G, G.pos), t: 0 };
+    G.msg = G.kick.cpu ? 'Kick is up soon...' : (xp ? 'Extra point' : dist + '-yard field goal') + '. Press K in the middle';
+    ev(G, 'line');
+  }
+  function doKick(G) {
+    const k = G.kick;
+    if (k.cpu) { const good = R() < (k.xp ? .95 : 1.18 - k.dist / 95); k.x = good ? .5 + (R() - .5) * k.w : .5 + (R() < .5 ? -1 : 1) * (k.w + .08); }
+    const good = Math.abs(k.x - .5) <= k.w, p = G.pos;
+    G.anim = { k: 'fg', x: k.x, good };
+    if (good) { G.score[p] += k.xp ? 1 : 3; ev(G, 'good', { team: p, dist: k.dist, xp: k.xp }); if (!k.xp && p === 0 && k.dist >= 40) G.feats.fg40 = 1; }
+    else ev(G, 'miss', { team: p });
+    const nx = good || k.xp ? { k: 'kick', to: 1 - p } : { k: 'line', pos: 1 - p, ball: Math.max(20, 100 - G.ball) };
+    dead(G, good ? (k.xp ? 'Extra point is good' : k.dist + ' yards, right down the chimney!') : 'No good, wide ' + (k.x < .5 ? 'left' : 'right'), 1.9, poss(G, nx));
+  }
+
+  function touchdown(G) {
+    const p = G.pos, s = G.st[p], y = 100 - G.ball;
+    if (G.type === 'two') {
+      G.score[p] += 2; ev(G, 'good', { team: p, two: 1 });
+      return dead(G, 'Two points! Wrapped with a bow', 2, poss(G, { k: 'kick', to: 1 - p }));
+    }
+    gain(G, y); G.score[p] += 6; s.td++; G.cel = 1;
+    if (p === 0) { G.feats.td = 1; if (G.caught) G.feats.passtd = 1; if (G.type === 'ret') G.feats.rettd = 1; }
+    ev(G, 'td', { team: p });
+    dead(G, p === 0 ? pick(['Touchdown, Chris!', 'Merry Chris-mas! Touchdown!', 'He was on the nice list. Touchdown!', 'Down the chimney for six!']) : 'Touchdown ' + team(G, p),
+      p === 0 || G.mode === 'two' ? 4.2 : 2.6, G.mode === 'drill' ? { k: 'over' } : { k: 'pat' });
+  }
+  function gain(G, y) {
+    const s = G.st[G.pos]; s.plays++;
+    if (G.type === 'ret') return;
+    s[G.caught ? 'pass' : 'run'] += y; if (y > s.long) s.long = y;
+    if (G.pos === 0 && !G.caught && y >= 50) G.feats.run50 = 1;
+  }
+
+  function tackled(G, d) {
+    if (G.power) { G.power = 0; G.def.splice(G.def.indexOf(d), 1); if (G.me >= 0) G.me = Math.min(G.me, G.def.length - 1); ev(G, 'bust'); return false; }
+    const y = yard(G), p = G.pos, mine = G.def.indexOf(d) === G.me && G.me >= 0;
+    ev(G, 'tackle', { mine });
+    if (G.type === 'two') { dead(G, 'Stopped short on the two-point try', 1.7, poss(G, { k: 'kick', to: 1 - p })); return true; }
+    if (y <= 0) { G.score[1 - p] += 2; ev(G, 'safety', { team: 1 - p }); dead(G, 'Safety! Two points ' + team(G, 1 - p), 2.2, poss(G, { k: 'kick', to: 1 - p })); return true; }
+    const g = y - G.ball; gain(G, g);
+    if (G.type === 'ret') { dead(G, g + '-yard return', 1.5, { k: 'line', pos: p, ball: y }); return true; }
+    after(G, g, g < 0 ? pick(['Sacked! Loss of ', 'Coal in the stocking. Loss of ']) + -g : g === 0 ? 'No gain' : (mine ? 'You got him! ' : G.caught ? 'Catch and run, ' : '') + (mine ? 'Gain of ' + g : g + (g === 1 ? ' yard' : ' yards')));
+    return true;
+  }
+  function after(G, g, msg) {
+    const b = G.ball + g; G.togo -= g; G.ball = b;
+    if (G.togo <= 0) { fresh(G); ev(G, 'first', { team: G.pos }); dead(G, msg + '. First down!', 1.5, { k: 'line', pos: G.pos, ball: b, keep: 1 }); }
+    else if (++G.down > 4) { G.down = 4; ev(G, 'downs', { team: G.pos }); dead(G, msg + '. Turned over on downs', 1.9, poss(G, { k: 'line', pos: 1 - G.pos, ball: 100 - b })); }
+    else dead(G, msg, 1.35, { k: 'line', pos: G.pos, ball: b, keep: 1 });
+  }
+
+  function moveRun(G, dc, dr) {
+    const n = G.run; let c = n.c + dc, r = n.r + dr, pg = G.page;
+    if (r < 0 || r > 2) return;
+    if (c < 0) { if (!pg) return; c = 9; pg--; }
+    if (c > 9) { c = 0; pg++; }
+    if (pg !== G.page && dc > 0) for (const d of G.def) if (d.c < 3) { let k = 3; while (at(G, k, d.r) && k < 9) k++; d.c = k; }
+    const d = pg === G.page || dc > 0 ? at(G, c, r) : null;
+    if (d) { if (tackled(G, d)) return; }
+    if (pg !== G.page) { G.gift = null; G.rec = null; }
+    n.c = c; n.r = r; G.page = pg; ev(G, 'step');
+    if (yard(G) >= 100) return touchdown(G);
+    if (G.gift && G.gift.c === c && G.gift.r === r) openGift(G);
+  }
+  function openGift(G) {
+    G.gift = null; const k = pick(['freeze', 'cookie', 'sleigh']); ev(G, 'gift', { k });
+    if (k === 'freeze') { G.freeze = 2.2; G.msg = 'Snowed in! The defense is frozen'; }
+    if (k === 'cookie') { G.power = 1; G.msg = 'Milk and cookies! Break one tackle'; }
+    if (k === 'sleigh') {
+      G.msg = 'Sleigh ride! Eight free yards'; let c = G.run.c + 8; if (c > 9) { c -= 10; G.page++; G.rec = null; }
+      for (const d of G.def) if (Math.abs(d.c - c) < 2) { let k2 = (c + 4) % 10; while (at(G, k2, d.r)) k2 = (k2 + 1) % 10; d.c = k2; }
+      G.run.c = c; if (yard(G) >= 100) touchdown(G);
+    }
+  }
+  const canPass = G => !!G.rec && !G.passed && !G.fly && G.page === 0 && yard(G) <= G.los;
+  function pass(G) {
+    if (!canPass(G)) return false;
+    G.passed = true; G.fly = { c: G.run.c, r: G.run.r, from: G.run.c, t: .06 }; G.st[G.pos].att++; ev(G, 'pass'); return true;
+  }
+  function flyStep(G) {
+    const f = G.fly, p = G.pos; f.c++;
+    if (f.c > 9) { ev(G, 'inc'); return incomplete(G, 'Incomplete'); }
+    if (G.rec && G.rec.c === f.c && G.rec.r === f.r) {
+      const near = G.def.filter(d => Math.abs(d.c - f.c) + Math.abs(d.r - f.r) === 1);
+      if (near.length && R() < .2 + .14 * near.length + (near.includes(G.def[G.me]) ? .25 : 0)) {
+        if (R() < .3) return picked(G); ev(G, 'inc'); return incomplete(G, 'Broken up');
+      }
+      G.run = { c: f.c, r: f.r }; G.rec = null; G.fly = null; G.caught = true; G.st[p].comp++; G.dt = .4; G.ct = .3; ev(G, 'catch');
+      if (yard(G) >= 100) touchdown(G); return;
+    }
+    const d = at(G, f.c, f.r);
+    if (d && f.c - f.from >= 4) {
+      const mine = G.def.indexOf(d) === G.me && G.me >= 0;
+      if (R() < (mine ? .75 : .38)) picked(G); else { ev(G, 'inc'); incomplete(G, 'Knocked down'); }
+    }
+  }
+  function picked(G) {
+        const p = G.pos, f = G.fly;
+        G.st[1 - p].pick++; ev(G, 'pick', { team: 1 - p }); if (p === 1) G.feats.pick = 1;
+        if (G.type === 'two') return dead(G, 'Picked off! No two points', 1.7, poss(G, { k: 'kick', to: 1 - p }));
+        G.st[p].plays++;
+        const y = Math.min(99, G.base + f.c);
+        dead(G, p === 0 || G.mode === 'two' ? 'Intercepted by the ' + team(G, 1 - p) : 'Intercepted! Cringles ball!', 2.1, poss(G, { k: 'line', pos: 1 - p, ball: y >= 98 ? 20 : 100 - y }));
+  }
+  function incomplete(G, m) {
+    if (G.type === 'two') return dead(G, m + '. No two points', 1.7, poss(G, { k: 'kick', to: 1 - G.pos }));
+    G.st[G.pos].plays++; after(G, 0, m);
+  }
+
+  function defStep(G) {
+    const n = G.run, ds = G.def.filter((d, i) => i !== G.me); if (!ds.length) return;
+    const dist = d => Math.abs(d.c - n.c) + Math.abs(d.r - n.r) + (d.c < n.c ? 1.5 : 0);
+    let d = R() < .55 ? ds.reduce((a, b) => dist(b) < dist(a) ? b : a) : pick(ds);
+    let tc = n.c, tr = n.r;
+    if (G.rec && !G.passed && yard(G) <= G.los && d === G.def[G.def.length - 1] && R() < .7) { tc = Math.min(9, G.rec.c + 1); tr = G.rec.r; }
+    const dc = Math.sign(tc - d.c), dr = Math.sign(tr - d.r);
+    const opts = dc && (R() < .6 || !dr) ? [[dc, 0], [0, dr]] : [[0, dr], [dc, 0]];
+    for (const [a, b] of opts) {
+      if (!a && !b) continue;
+      const c = d.c + a, r = d.r + b;
+      if (at(G, c, r) || (G.rec && G.rec.c === c && G.rec.r === r)) continue;
+      if (c === n.c && r === n.r) { if (G.fly) return; if (!tackled(G, d)) return; }
+      d.c = c; d.r = r; return;
+    }
+  }
+  function recStep(G) {
+    if (G.fly) { const e = G.rec; if (e.c < 9 && !at(G, e.c + 1, e.r) && G.fly.c < e.c) e.c++; return; }
+    const e = G.rec, free = (c, r) => c >= 2 && c <= 9 && r >= 0 && r <= 2 && !at(G, c, r) && !(G.run.c === c && G.run.r === r);
+    const go = (c, r) => free(c, r) && (e.c = c, e.r = r, true);
+    if (e.c < e.goal && go(e.c + 1, e.r)) return;
+    if (e.c < e.goal || R() < .5) { const s = R() < .5 ? 1 : -1; if (go(e.c, e.r + s) || go(e.c, e.r - s)) return; }
+    if (R() < .25) go(e.c + (R() < .5 ? 1 : -1), e.r);
+  }
+  // Used for the computer's ball carrier, and by the tests as a stand-in player.
+  function think(G, err) {
+    const n = G.run, threat = (c, r) => { let s = 0; for (const d of G.def) { const a = Math.abs(d.c - c) + Math.abs(d.r - r); if (a === 0) s += 50; else if (a === 1) s += d.c >= c ? 2.4 : 1; else if (a === 2 && d.c > c) s += .7; } return s; };
+    if (G.plan && canPass(G) && G.live < 2.4) {
+      const e = G.rec;
+      if (e.r === n.r && e.c - n.c >= (G.live < 1.6 ? 4 : 2) && !G.def.some(d => d.r === n.r && d.c - n.c >= 4 && d.c < e.c)) return 'P';
+      if (e.r !== n.r) { const s = Math.sign(e.r - n.r); if (threat(n.c, n.r + s) < 5) return s > 0 ? 'D' : 'U'; }
+      if (threat(n.c, n.r) < 2) return '';
+    }
+    const o = [['F', n.c + 1, n.r, 2.3 + G.live * .55], ['', n.c, n.r, 0], ['U', n.c, n.r - 1, .3], ['D', n.c, n.r + 1, .3]];
+    let best = 'F', bs = -1e9;
+    for (const [k, c, r, v] of o) {
+      if (r < 0 || r > 2) continue;
+      const ahead = c > 9 ? 0 : threat(c + 1, r) >= 50 ? 1.2 : 0, s = v - (c > 9 ? .5 : threat(c, r)) - ahead + R() * err;
+      if (s > bs) { bs = s; best = k; }
+    }
+    return best;
+  }
+
+  function step(G, dt) {
+    if (G.ctrl === 'watch' && ['pre', 'live', 'dead'].includes(G.phase) && G.pos === 1) dt *= 2.6;
+    G.lock = Math.max(0, (G.lock || 0) - dt); G.cd = Math.max(0, (G.cd || 0) - dt);
+    if (G.phase === 'dead') { if ((G.wait -= dt) <= 0) go(G); return; }
+    if (G.phase === 'half') { if ((G.wait -= dt) <= 0) go(G); return; }
+    if (G.phase === 'pat' && !human(G, G.pos)) {
+      if ((G.wait -= dt) <= 0) { if (G.q >= 4 && G.score[1] - G.score[0] === -2) { G.ball = 97; G.down = 1; G.togo = 3; line(G, 'two'); } else startKick(G, true); }
+      return;
+    }
+    if (G.phase === 'kick') {
+      const k = G.kick; k.t += dt; k.x += k.dir * dt * k.spd; if (k.x > 1) { k.x = 1; k.dir = -1; } if (k.x < 0) { k.x = 0; k.dir = 1; }
+      if (k.cpu && k.t > 1.3) doKick(G); return;
+    }
+    if (G.phase === 'pre') {
+      if (G.ctrl !== 'off' && (G.auto -= dt) <= 0) {
+        if (G.type === 'run' && G.down === 4) {
+          const lead = G.score[1] - G.score[0], late = G.q >= 4 && G.t < G.qlen * .35;
+          if (canFG(G) && !(late && lead < -3)) return startKick(G, false);
+          if (canPunt(G) && !(late && lead < 0) && !(G.togo <= 1 && G.ball > 50)) return punt(G);
+        }
+        snap(G);
+      }
+      return;
+    }
+    if (G.phase !== 'live') return;
+    G.live += dt; if (G.type !== 'two' && !G.ot) G.t = Math.max(0, G.t - dt);
+    if (G.fly) { if ((G.fly.t -= dt) <= 0) { G.fly.t = .075; flyStep(G); if (G.phase !== 'live') return; } }
+    if (G.rec && (G.rec.t -= dt) <= 0) { G.rec.t = .34; recStep(G); }
+    if (G.freeze > 0) G.freeze -= dt;
+    else if ((G.dt -= dt) <= 0) {
+      G.dt = DT[G.lvl] * (G.pos === 0 && G.mode !== 'two' ? 1 / TEAMS[G.opp].spd : 1) * Math.pow(.92, G.page) * (G.ctrl === 'off' ? 1 : G.ctrl === 'watch' ? .85 : [1.9, 2.1, 2.3][G.lvl]) * (.8 + R() * .4);
+      defStep(G); if (G.phase !== 'live') return;
+    }
+    if (G.ctrl !== 'off' && !G.fly && (G.ct -= dt) <= 0) {
+      G.ct = CT[G.lvl] / TEAMS[G.opp].run * (.75 + R() * .5);
+      act(G, think(G, [1.8, 1.4, 1][G.lvl]));
+    }
+  }
+  function act(G, k) { if (k === 'P') pass(G); else if (k === 'F') moveRun(G, 1, 0); else if (k === 'B') moveRun(G, -1, 0); else if (k === 'U') moveRun(G, 0, -1); else if (k === 'D') moveRun(G, 0, 1); }
+
+  function go(G) {
+    const x = G.nx || { k: 'over' };
+    if (x.k !== 'pat' && x.k !== 'over' && !G.ot && G.t <= 0) {
+      if (G.mode === 'drill') return over(G);
+      const was = G.q++; G.t = G.qlen; ev(G, 'quarter');
+      if (was === 2) { G.phase = 'half'; G.wait = 9; G.anim = null; G.msg = 'Halftime show'; G.nx = { k: 'kick', to: 1 - G.first }; ev(G, 'half'); return; }
+      if (was === 4) {
+        if (G.score[0] !== G.score[1]) { G.q = 4; G.t = 0; return over(G); }
+        G.ot = { n: 0 }; G.t = 0; return dead(G, 'Tied up! Overtime from the 25', 2.4, { k: 'line', pos: G.first, ball: 75 });
+      }
+      return dead(G, 'End of the ' + (was === 1 ? 'first' : 'third') + ' quarter', 1.7, x);
+    }
+    if (x.k === 'over') return over(G);
+    if (x.k === 'kick') return kickoff(G, x.to);
+    if (x.k === 'pat') { G.phase = 'pat'; G.wait = .8; G.cel = 0; G.lock = .4; G.msg = human(G, G.pos) ? 'K kicks for 1. Run arrow goes for 2' : 'Extra point coming'; ev(G, 'line'); return; }
+    G.pos = x.pos; G.ball = x.ball; if (!x.keep) fresh(G);
+    line(G, x.k === 'ret' ? 'ret' : 'run');
+  }
+  function over(G) { G.phase = 'over'; const [a, b] = G.score; G.won = a > b; ev(G, 'over', { won: G.won }); }
+
+  // Buttons: U D L R are screen directions. rep marks an auto-repeat from holding.
+  function press(G, b, rep) {
+    if (G.lock > 0) return;
+    const fwd = G.pos === 0 ? 'R' : 'L', arrow = 'UDLR'.includes(b);
+    const k = b === 'U' || b === 'D' ? b : b === fwd ? 'F' : 'B';
+    if (G.phase === 'half') { if (!rep && G.wait < 8) G.wait = 0; return; }
+    if (G.phase === 'kick') { if (!rep && !G.kick.cpu) doKick(G); return; }
+    if (G.phase === 'pat') {
+      if (rep || !human(G, G.pos)) return;
+      if (b === 'K') startKick(G, true); else if (arrow && k === 'F') { G.ball = 97; G.down = 1; G.togo = 3; line(G, 'two'); }
+      return;
+    }
+    if (G.phase !== 'pre' && G.phase !== 'live') return;
+    if (G.ctrl === 'off') {
+      if (G.phase === 'pre') {
+        if (rep) return;
+        if (b === 'K') { if (canFG(G)) startKick(G, false); else if (canPunt(G)) punt(G); else { G.msg = G.type === 'run' ? 'Punt on 4th down, or kick from inside the 40' : 'Run it!'; ev(G, 'nope'); } return; }
+        snap(G); if (b === 'P') { if (G.type === 'ret') return; G.msg = 'Line up with Dasher, then press P'; return; }
+      }
+      if (b === 'P') { if (!pass(G)) ev(G, 'nope'); return; }
+      if (!arrow || G.fly || G.cd > 0) return;
+      G.cd = .07; act(G, k);
+    } else if (G.ctrl === 'def') {
+      if (b === 'P') { if (rep) return; const n = G.run; let bi = -1, bd = 99; G.def.forEach((d, i) => { const a = Math.abs(d.c - n.c) + Math.abs(d.r - n.r); if (i !== G.me && a < bd) { bd = a; bi = i; } }); if (bi >= 0) { G.me = bi; ev(G, 'swap'); } return; }
+      if (!arrow || G.cd > 0) return;
+      G.cd = .1; const d = G.def[G.me], c = d.c + (k === 'F' ? 1 : k === 'B' ? -1 : 0), r = d.r + (k === 'U' ? -1 : k === 'D' ? 1 : 0);
+      if (c < (G.phase === 'pre' ? 3 : 0) || c > 9 || r < 0 || r > 2 || at(G, c, r)) return;
+      if (G.run.c === c && G.run.r === r) { if (!G.fly) tackled(G, d); return; }
+      d.c = c; d.r = r; ev(G, 'step');
+    }
+  }
+  function clock(G) { const s = Math.ceil(G.t * G.scale); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  return { TEAMS, create, step, press, yard, team, human, think, act, canPass, canFG, canPunt, clock };
+})();
+if (typeof module !== 'undefined') module.exports = FB;
+</script>
+<script>
+// 11x11 lamp sprites. Home side faces right, visitors face left. e = unlit eye.
+const PAL = { r: '#ff3b3b', w: '#fff6e6', s: '#ffc49a', g: '#35d06a', b: '#4aa3ff', y: '#ffd23f', n: '#c98246', o: '#ff9a3d', p: '#ff9ecb', k: '#74818f', e: '#10131a', l: '#c9d3dc', c: '#63e6f2', v: '#b57bff', d: '#8a5530' };
+const SPR = {
+  chris: ['....rrrr', '..rrrrrrr', 'ww.wwwwwww', 'ww.sssesse', '...ssssss', '..rrrrr.dd', '.srrwrrsdd', '..rrrrr', '..wwwww', '.ww...ww', '.kk...kk'],
+  chris2: ['....rrrr', '..rrrrrrr', 'ww.wwwwwww', 'ww.sssesse', '...ssssss', '..rrrrr.dd', '.srrwrrsdd', '..rrrrr', '...wwww', '...wwk', '...kk'],
+  elf: ['....ggg', '...ggggg', '..ggggggg', '..rrrrrrr', '..ssseses', '.ssssssss', '...sssss', '..ggggggg', '.sggyyggs', '..gg..gg', '..rr..rrr'],
+  dasher: ['......n.n.n', '......nnnn', '.....nnnnn', '.d...nnennn', '.nnnnnnnnnk', '.nnnnrrrn', '.nnnnnry', '.nwwwwnn', '.n.n..n.n', '.n.n..n.n', '.k.k..k.k'],
+  partridge: ['...nn', '..nnnn', 'oonenn', '..wwnnn', '..wwnnnnn', '.oonnnnnnn', '.ooonwnwnnn', '.oonwnwnnn', '..nnnnnn', '...o..o', '..oo.oo'],
+  dove: ['...lll', '..lllll', 'oolell', '...pll', '..ppllll', '.ppplccll', '.pplccccll', '.pplllcclll', '..llllll.ll', '....r.r', '...rr.rr'],
+  hen: ['...bbbb', '..bbbbbbb', '..wwww', 'yywew', '.rwwww...w', '..wwwww.ww', '.wwwwwwwww', '.wwwlllwww', '..wwwwwww', '...y..y', '..yy.yy'],
+  caller: ['...bbb', '..bbbbkk', 'yybebbk', '.yybbbkk', '..kkkkb', '.ccbbbbb', '.ccbvvbbb', '.ccbbvvbbb', '..cbbbb.bb', '...y..y', '..yy.yy'],
+  ring: ['....ccc', '...cwccc', '....ccc', '...yyyyy', '..yy...yy', '.yy.....yy', '.yy.....yy', '.yy.....yy', '..yy...yy', '...yyyyy', '..kk...kk'],
+  goose: ['..www', 'oowew', 'oo.www', '...www', '...www', '...wwwwww', '..wwwwwwww', '..wwlllwww', '...wwwwww', '...o..o.cc', '..oo.oo.cc'],
+  swan: ['...ppp', '.oopep', '.o..pp', '....pp', '...pp...pp', '..pp..pppp', '..pppppppp', '..ppwwwppp', '...pppppp', 'cccccccccc', '.cc.cc.cc'],
+  cow: ['.n.......n', '.nn.....nn', '..wwwwwww', 'kkwwwwkkkkk', '..wewwkek', '..wwwwwww', '..ppppppp', '..pepppep', '..ppppppp', '...wwwww', '....yy'],
+  lady: ['....nnn', '...nnnnn', '...sesnn', '...sssnn', 's...ss...s', '.s.vvvv.s', '..svvvvs', '...vvvv', '..vvvvvv', '.vvpvvpvv', '...s..s'],
+  lord: ['..y.y.y', '..yyyyy', '..sesss', '..sssss', 's.bbbbb.s', '.sbbybbs', '..bbbbb', '..bbbbb', '.ww...www', 'kk.......kk', ''],
+  piper: ['...ggg', '..ggggg', '..sesoo', 'nnsssoo', '.n.vvvv.n', '..svvvvnn', '...vvvv', '...rgrg', '..rgrgrg', '...s..s', '..kk.kk'],
+  drummer: ['...kkkk', '...kkkk', '...yyyy', '...sess', '...ssss', '...rrrrs', 'yyyyyrr', 'wrwrwrr', 'yyyyybb', '...bbbb', '..kk.kk'],
+  gift: ['', '...yy.yy', '....yyy', '.rrrryrrrr', '.rrrryrrrr', '.yyyyyyyyy', '.rrrryrrrr', '.rrrryrrrr', '.rrrryrrrr', '.rrrryrrrr', ''],
+  ball: ['', '', '', '...dddd', '..ddwddd', '.ddwwwddd', '..ddwddd', '...dddd', '', '', '']
+};
+function drawSprite(g, id, cx, cy, px, alpha, tint) {
+  const a = SPR[id]; if (!a) return;
+  px = Math.max(1, px); const x0 = cx - 5.5 * px, y0 = cy - 5.5 * px, s = px * .9; g.globalAlpha = alpha == null ? 1 : alpha;
+  for (let r = 0; r < a.length; r++) for (let c = 0; c < a[r].length; c++) { const k = a[r][c]; if (k === '.') continue; g.fillStyle = tint || PAL[k]; g.fillRect(x0 + c * px, y0 + r * px, s, s); }
+  g.globalAlpha = 1;
+}
+</script>
+<script>
+// Square-wave beeps, like the speaker in the toy. All tunes are traditional and out of copyright.
+const Snd = (() => {
+  let ac, out, on = true, timer = [];
+  const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const hz = n => { const m = /([A-G])(#|b)?(\d)/.exec(n); return 440 * 2 ** ((N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] - 4) * 12 - 9) / 12); };
+  function wake() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); } if (ac.state !== 'running') ac.resume(); } catch (e) {} }
+  function tone(f, len, at = 0, vol = .16, type = 'square', to) {
+    if (!on || !ac || ac.state !== 'running') return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + len * .7); g.gain.linearRampToValueAtTime(.0001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .02); timer.push(o); if (timer.length > 160) timer.splice(0, 60);
+  }
+  const TUNES = {
+    jingle: [.2, 'E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 E5 1 D5 1 D5 1 E5 1 D5 2 G5 2'],
+    wish: [.24, 'G4 1 C5 1 C5 .5 D5 .5 C5 .5 B4 .5 A4 1 A4 1 A4 1 D5 1 D5 .5 E5 .5 D5 .5 C5 .5 B4 1 G4 1 G4 1 E5 1 E5 .5 F5 .5 E5 .5 D5 .5 C5 1 A4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 2'],
+    deck: [.23, 'G5 1.5 F5 .5 E5 1 D5 1 C5 1 D5 1 E5 1 C5 1 D5 .5 E5 .5 F5 .5 D5 .5 E5 1.5 D5 .5 C5 1 B4 1 C5 2'],
+    joy: [.26, 'C5 1 B4 .75 A4 .25 G4 1.5 F4 .5 E4 1 D4 1 C4 1.5 G4 .5 A4 1.5 A4 .5 B4 1.5 B4 .5 C5 2'],
+    charge: [.13, 'G4 1 C5 1 E5 1 G5 2 E5 1 G5 4'], sad: [.24, 'E4 1 Eb4 1 D4 1 Db4 3']
+  };
+  function tune(k, at = 0) { stop(); const [b, s] = TUNES[k], a = s.split(' '); let t = at; for (let i = 0; i < a.length; i += 2) { const d = a[i + 1] * b; tone(hz(a[i]), d * .88, t, .13); t += d; } return t; }
+  function stop() { timer.forEach(o => { try { o.stop(); } catch (e) {} }); timer = []; }
+  const fx = {
+    step: () => tone(880, .025, 0, .09), snap: () => tone(520, .06), pass: () => tone(420, .22, 0, .1, 'square', 1200), catch: () => { tone(784, .06); tone(1175, .1, .07); }, inc: () => tone(200, .2),
+    tackle: () => { tone(160, .12, 0, .2); tone(2300, .09, .12, .07); tone(2300, .2, .24, .07); }, first: () => { tone(660, .08, .42); tone(880, .14, .52); }, bust: () => tone(300, .18, 0, .18, 'sawtooth', 900),
+    gift: () => [988, 1319, 1568, 2093].forEach((f, i) => tone(f, .07, i * .06, .1)), pick: () => { tone(700, .12); tone(500, .12, .13); tone(330, .25, .26); }, punt: () => tone(180, .5, 0, .14, 'square', 700), nope: () => tone(140, .1),
+    good: () => tune('charge'), miss: () => tune('sad'), quarter: () => { tone(330, .3); tone(330, .5, .4); }, swap: () => tone(1100, .04), press: () => tone(600, .03, 0, .08), safety: () => tone(120, .5, 0, .2)
+  };
+  return { wake, tune, stop, fx: k => fx[k] && fx[k](), set: v => { on = v; if (!v) stop(); }, get on() { return on; } };
+})();
+</script>
+<script>
+// Screen, buttons, menus and saving. Rules live in FB, sprites in SPR, sound in Snd.
+{
+const $ = i => document.getElementById(i), T = FB.TEAMS, KEY = 'chrismas-football-1';
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const S = { set: { lvl: 0, len: 1, def: 1, gifts: 1, look: 0, hand: 0, snd: 1 }, wins: [], tro: {}, car: { w: 0, l: 0, td: 0, long: 0, streak: 0, best: 0, drill: 0 }, game: null, seen: 0 };
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) for (const k in S) if (k in o) S[k] = S[k] && typeof S[k] === 'object' && !Array.isArray(S[k]) ? Object.assign(S[k], o[k]) : o[k]; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let canSave = true; try { localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test'); } catch (e) { canSave = false; }
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+const app = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+const LEN = [45, 70, 110], TROPH = [
+  ['td', 'First touchdown', 'Score one with the Cringles'], ['win', 'First win', 'Beat anybody'], ['passtd', 'Dasher delivers', 'Throw a touchdown pass'],
+  ['pick', 'Stocking stuffer', 'Intercept a pass'], ['rettd', 'All the way home', 'Return a kick for a touchdown'], ['fg40', 'Down the chimney', 'Kick a 40-yard field goal'],
+  ['run50', 'Sleigh run', 'Run 50 yards on one play'], ['shut', 'Silent night', 'Win without allowing a point'], ['rout', 'Coal for them', 'Win by 21 or more'],
+  ['drill', 'Christmas miracle', 'Win the two-minute drill'], ['five', 'Five golden rings', 'Score five touchdowns in one game'], ['champ', 'Chris-mas Bowl champion', 'Win all twelve days']];
+const ORN = ['#ff3b3b', '#ffd23f', '#4aa3ff', '#ff9ecb', '#fff6e6', '#ff9a3d', '#63e6f2', '#ffd23f', '#ff3b3b', '#fff6e6', '#ffd23f', '#b57bff'];
+let G = null, open = true, last = 0, view = 0, pin = 0, shown = '', clockT = 0, bump = 0, hero = false, newTro = [], confirmReset = false;
+
+/* ---------- drawing ---------- */
+function fit(c) { const d = Math.min(3, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, c.clientWidth, c.clientHeight]; }
+const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '', G: 'afedc', o: 'gedc' };
+function lamps(id, txt, label) {
+  const c = $(id), [g, w, h] = fit(c); c.setAttribute('aria-label', label); g.fillStyle = '#0a0b0d'; g.fillRect(0, 0, w, h);
+  const H = h * .7, W = H * .54, t = H * .14, gap = W * .42, wid = ch => ch === ':' ? t * 1.6 : ch === '<' || ch === '>' ? H * .42 : W;
+  let x = (w - [...txt].reduce((a, ch) => a + wid(ch) + gap, -gap)) / 2; const y = (h - H) / 2;
+  for (const ch of txt) {
+    if (ch === ':') { g.fillStyle = '#ff3a2e'; g.fillRect(x, y + H * .25, t, t); g.fillRect(x, y + H * .65, t, t); }
+    else if (ch === '<' || ch === '>') { const a = H * .4; g.fillStyle = '#ff3a2e'; g.beginPath(); const l = ch === '<'; g.moveTo(l ? x : x + a, y + H / 2); g.lineTo(l ? x + a : x, y + H * .25); g.lineTo(l ? x + a : x, y + H * .75); g.fill(); }
+    else for (const s of 'abcdefg') {
+      g.fillStyle = (SEG[ch] || '').includes(s) ? '#ff3a2e' : '#24100f'; const m = H / 2 - t / 2;
+      const q = { a: [t * .6, 0, W - t * 1.2, t], g: [t * .6, m, W - t * 1.2, t], d: [t * .6, H - t, W - t * 1.2, t], f: [0, t * .6, t, m - t * .2], b: [W - t, t * .6, t, m - t * .2], e: [0, m + t * .6, t, m - t * .2], c: [W - t, m + t * .6, t, m - t * .2] }[s];
+      g.fillRect(x + q[0], y + q[1], q[2], q[3]);
+    }
+    x += wid(ch) + gap;
+  }
+}
+function readouts() {
+  if (!G) return; const auto = G.phase === 'live' || ['half', 'kick', 'over'].includes(G.phase) ? 1 : 0; view = pin ? pin - 1 : auto;
+  const y = Math.max(0, Math.min(100, G.phase === 'live' && G.run ? FB.yard(G) : G.ball)), mid = y <= 50, left = (G.pos === 0) === mid, n = mid ? y : 100 - y;
+  const v = view ? [String(G.score[0]), G.ot ? '00:00' : FB.clock(G), String(G.score[1])] : G.type === 'ret' || !G.run ? ['-', G.run ? (left ? '<' + n : n + '>') : '--', '--'] : [String(G.down), n === 50 ? '50' : left ? '<' + n : n + '>', String(Math.max(0, G.togo))];
+  const k = view + v.join() + innerWidth + G.q + G.phase; if (k === shown) return; shown = k;
+  const L = view ? ['Home score ', 'Time remaining ', 'Visitor score '] : ['Down ', 'Field position ', 'Yards to go ']; v.forEach((s, i) => lamps('r' + i, s, L[i] + s.replace(/[<>]/, '')));
+  document.querySelectorAll('[data-l]').forEach(e => e.classList.toggle('on', +e.dataset.l === view)); $('tl').textContent = G.ot ? 'Overtime' : 'Time, quarter ' + Math.min(4, G.q);
+}
+const flakes = Array.from({ length: 34 }, () => [Math.random(), Math.random(), .3 + Math.random() * .7]);
+function snow(g, w, h, t, n = 34, a = .55) { g.fillStyle = '#fff'; g.globalAlpha = a; for (let i = 0; i < n; i++) { const f = flakes[i], y = (f[1] + (calm ? 0 : t * .09 * f[2])) % 1; g.fillRect(((f[0] + Math.sin(y * 7 + i) * .02) * w), y * h, 1.6 + f[2], 1.6 + f[2]); } g.globalAlpha = 1; }
+function words(g, s, x, y, size, col, w) { g.font = `800 ${size}px Oxanium,sans-serif`; const m = g.measureText(s).width; if (m > w) g.font = `800 ${size * w / m}px Oxanium,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); }
+
+function field(now) {
+  const [g, w, h] = fit($('field')), t = now / 1000; g.fillStyle = '#0a0b0d'; g.fillRect(0, 0, w, h); if (!G) return;
+  if (G.phase === 'kick' || (G.anim && G.anim.k === 'fg')) return posts(g, w, h, t);
+  if (G.phase === 'half') return show(g, w, h, t);
+  if (G.phase === 'dead' && G.cel) return party(g, w, h, t);
+  if (!G.run) { snow(g, w, h, t); drawSprite(g, 'chris', w * .3, h * .5, h / 24); drawSprite(g, vis(), w * .7, h * .5, h / 24); words(g, 'vs', w / 2, h / 2, 26, '#fff6e6', 60); return; }
+  const cw = w / 10, rh = h / 3, dir = G.pos === 0 ? 1 : -1, X = c => (dir > 0 ? c : 9 - c) * cw, cx = c => X(c) + cw / 2, cy = r => r * rh + rh / 2, base = G.base + G.page * 10;
+  const edge = y => { const c = y - base; return dir > 0 ? c * cw : w - c * cw; };
+  for (let c = 0; c < 10; c++) { const y = base + c; if (y >= 100 || y <= 0) { const home = (y >= 100) === (G.pos === 1); g.fillStyle = home ? '#5e1119' : '#0c4a2c'; g.fillRect(X(c), 0, cw + .5, h); } }
+  for (let y = base; y <= base + 10; y++) {
+    if (y < 1 || y > 100) continue; const x = edge(y), five = y % 5 === 0; g.fillStyle = y === 100 ? '#fff' : five ? '#9aa3ab' : '#3b4148';
+    if (five) g.fillRect(x - .75, 0, y === 100 ? 3 : 1.5, h); else for (const r of [0, 1, 2, 3]) g.fillRect(x - .5, r * rh - 6, 1, 12);
+  }
+  g.fillStyle = '#6e767e'; for (const r of [1, 2]) for (let c = 0; c < 10; c++) g.fillRect(c * cw + cw * .42, r * rh - .5, cw * .16, 1);
+  for (let y = base; y <= base + 10; y++) if (y % 10 === 0 && y > 0 && y < 100) { const x = Math.max(12, Math.min(w - 12, edge(y))); g.fillStyle = '#0a0b0d'; g.fillRect(x - 10, h - 17, 20, 17); words(g, String(Math.min(y, 100 - y)), x, h - 8, 14, '#cfd6dc', 40); }
+  if (G.type !== 'ret' && !G.page) { g.fillStyle = '#4aa3ff'; g.fillRect(edge(G.los) - 1.5, 0, 3, h); }
+  if (G.type === 'run' && G.fd < 100 && G.fd >= base && G.fd <= base + 10) { g.fillStyle = '#ffd23f'; g.fillRect(edge(G.fd) - 1.5, 0, 3, h); }
+  if (G.freeze > 0) { g.fillStyle = '#12324a'; g.globalAlpha = .55; g.fillRect(0, 0, w, h); g.globalAlpha = 1; snow(g, w, h, t * 3); }
+  const px = Math.min(cw / 11, rh / 12.5), old = S.set.look === 1, run = Math.floor(t * 7) % 2 && G.phase === 'live' && !calm;
+  const O = G.pos === 0 ? 'chris' : vis(), Df = G.pos === 0 ? vis() : 'elf';
+  const dash = (c, r, a, tall) => { g.globalAlpha = a; g.fillStyle = '#ff3a2e'; g.fillRect(cx(c) - cw * .3, cy(r) - (tall ? 5 : 3), cw * .6, tall ? 10 : 6); g.globalAlpha = 1; };
+  const bar = (c, r, col) => { g.fillStyle = col; g.fillRect(X(c) + 3, cy(r) + rh * .5 - 5, cw - 6, 3.5); };
+  if (G.gift) old ? dash(G.gift.c, G.gift.r, t % .3 < .15 ? .9 : .1) : drawSprite(g, 'gift', cx(G.gift.c), cy(G.gift.r) + (calm ? 0 : Math.sin(t * 5) * 1.5), px * .92);
+  if (G.rec && !G.passed || G.rec && G.fly) { if (old) dash(G.rec.c, G.rec.r, t % .4 < .2 ? 1 : .25); else { drawSprite(g, G.pos === 0 ? 'dasher' : vis(), cx(G.rec.c), cy(G.rec.r), px); bar(G.rec.c, G.rec.r, '#35d06a'); } }
+  G.def.forEach((d, i) => { const me = i === G.me; if (old) dash(d.c, d.r, me ? 1 : .62, me); else { drawSprite(g, me ? 'chris' : Df, cx(d.c), cy(d.r), px, 1, G.freeze > 0 ? '#9fdcff' : null); if (me) bar(d.c, d.r, '#ffd23f'); } });
+  const n = G.run; if (old) dash(n.c, n.r, 1, true); else { const hit = G.phase === 'dead' && !G.anim && t % .3 < .12; if (!hit) drawSprite(g, O === 'chris' && run ? 'chris2' : O, cx(n.c), cy(n.r) - (run && O !== 'chris' ? 1.5 : 0), px, G.type === 'ret' && G.anim ? .5 : 1); bar(n.c, n.r, '#fff'); if (O !== 'chris' && !G.fly && !(G.passed && !G.caught)) drawSprite(g, 'ball', cx(n.c) - cw * .22, cy(n.r) + rh * .12, px * .55); }
+  if (G.power) { g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(X(n.c) + 1.5, cy(n.r) - rh * .46, cw - 3, rh * .92); }
+  if (G.fly) { const f = G.fly, p = 1 - Math.max(0, f.t) / .075, high = f.c - f.from < 4; drawSprite(g, 'ball', cx(f.c) + dir * cw * Math.min(1, p), cy(f.r) - (high ? rh * .22 : 0), px * (high ? 1 : .75)); }
+  if (G.anim && G.anim.k === 'punt') { const p = Math.max(0, Math.min(1, 1 - G.wait / 1.7)), q = dir > 0 ? p : 1 - p; drawSprite(g, 'ball', w * (.12 + q * .76), h * .8 - Math.sin(p * Math.PI) * h * .62, px * (.8 + Math.sin(p * Math.PI) * .6)); }
+}
+const vis = () => G.mode === 'two' ? 'partridge' : T[G.opp].id;
+function posts(g, w, h, t) {
+  g.fillStyle = '#0c4a2c'; g.fillRect(0, h * .86, w, h * .14); snow(g, w, h, t, 20, .4);
+  const k = G.kick, half = k.w * w * .8, m = w / 2, xx = u => m + (u - .5) * w * .8, cane = (x, y, ww, hh) => { g.fillStyle = '#fff6e6'; g.fillRect(x, y, ww, hh); g.fillStyle = '#ff3b3b'; const v = hh > ww; for (let i = 0; i < (v ? hh : ww); i += 14) v ? g.fillRect(x, y + i, ww, Math.min(7, hh - i)) : g.fillRect(x + i, y, Math.min(7, ww - i), hh); };
+  cane(m - half - 5, h * .1, 5, h * .46); cane(m + half, h * .1, 5, h * .46); cane(m - half - 5, h * .56, half * 2 + 10, 5); cane(m - 3, h * .56, 6, h * .3);
+  const px = h / 40;
+  if (G.phase === 'kick') { drawSprite(g, 'ball', xx(k.x), h * .78, px * 1.5); g.fillStyle = '#ffd23f'; g.fillRect(xx(k.x) - 1.5, h * .62, 3, h * .07); if (!k.cpu) { g.fillStyle = '#35d06a'; g.fillRect(xx(.5 - k.w), h * .93, xx(.5 + k.w) - xx(.5 - k.w), 5); } }
+  else { const p = Math.min(1, Math.max(0, (1.9 - G.wait) / .7)); drawSprite(g, 'ball', xx(G.anim.x), h * (.78 - p * .5), px * (1.5 - p * .6)); if (p === 1) words(g, G.anim.good ? 'GOOD!' : 'NO GOOD', w * .15, h * .3, 30, G.anim.good ? '#ffd23f' : '#ff9a8f', w * .26); }
+}
+function tree(g, x, y, s, t) { g.fillStyle = '#19a34f'; for (let i = 0; i < 4; i++) { const ww = s * (.3 + i * .2), yy = y + i * s * .2; g.beginPath(); g.moveTo(x, yy); g.lineTo(x - ww / 2, yy + s * .32); g.lineTo(x + ww / 2, yy + s * .32); g.fill(); } g.fillStyle = '#8a5530'; g.fillRect(x - s * .05, y + s * .92, s * .1, s * .12); const L = [[0, .14], [-.08, .3], [.1, .36], [-.15, .5], [.04, .55], [.2, .6], [-.24, .76], [-.06, .8], [.12, .78], [.3, .84]]; L.forEach((p, i) => { g.fillStyle = (Math.floor(t * 3) + i) % 3 || calm ? ORN[i] : '#0b5a2c'; g.beginPath(); g.arc(x + p[0] * s, y + p[1] * s, s * .03, 0, 7); g.fill(); }); g.fillStyle = '#ffd23f'; g.fillRect(x - s * .04, y - s * .04, s * .08, s * .08); }
+function show(g, w, h, t) { snow(g, w, h, t); tree(g, w / 2, h * .08, h * .82, t); const j = i => calm ? 0 : Math.abs(Math.sin(t * 5 + i)) * h * .12; ['elf', 'chris', 'dasher'].forEach((s, i) => drawSprite(g, s, w * (.08 + i * .125), h * .74 - j(i), h / 40)); [vis(), vis(), vis()].forEach((s, i) => drawSprite(g, s, w * (.67 + i * .125), h * .74 - j(i + 3), h / 40)); words(g, 'HALFTIME', w * .2, h * .22, 24, '#ffd23f', w * .34); words(g, G.score[0] + ' to ' + G.score[1], w * .8, h * .22, 24, '#fff6e6', w * .3); }
+function party(g, w, h, t) { const home = G.pos === 0; if (home) { g.fillStyle = Math.floor(t * 4) % 2 && !calm ? '#5e1119' : '#0c4a2c'; g.fillRect(0, 0, w, h); } snow(g, w, h, t * (home ? 3 : 1)); words(g, 'TOUCHDOWN', w / 2, h * .25, 46, '#ffd23f', w * .86); const b = calm ? 0 : Math.abs(Math.sin(t * 7)) * h * .14; if (home) { drawSprite(g, 'dasher', w * .25, h * .72 - b * .6, h / 32); drawSprite(g, 'chris', w / 2, h * .7 - b, h / 26); drawSprite(g, 'elf', w * .75, h * .72 - b * .6, h / 32); } else drawSprite(g, vis(), w / 2, h * .7 - b, h / 26); }
+function drawHero(now) {
+  const c = $('hero'); if (!c) return; const [g, w, h] = fit(c), t = now / 1000, px = Math.min(w / 80, h / 48), sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#0f2f4f'); sky.addColorStop(1, '#2f6f8f'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(w * .82, h * .2, px * 5, 0, 7); g.fill(); g.fillStyle = '#21506f'; g.beginPath(); g.moveTo(0, h * .62); g.quadraticCurveTo(w * .25, h * .38, w * .55, h * .6); g.quadraticCurveTo(w * .8, h * .42, w, h * .56); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+  tree(g, w * .12, h * .3, h * .4, t); tree(g, w * .26, h * .42, h * .27, t + 1);
+  const gx = w * .84, y0 = h * .34; for (const [x, y, a, b] of [[gx - px * 8, y0, px * 1.4, px * 11], [gx + px * 7, y0, px * 1.4, px * 11], [gx - px * 8, y0 + px * 11, px * 16.4, px * 1.4], [gx - px * .7, y0 + px * 12, px * 1.4, px * 10]]) { g.fillStyle = '#fff6e6'; g.fillRect(x, y, a, b); g.fillStyle = '#ff3b3b'; for (let i = 0; i < Math.max(a, b); i += px * 3) b > a ? g.fillRect(x, y + i, a, px * 1.4) : g.fillRect(x + i, y, px * 1.4, b); }
+  g.fillStyle = '#f4f8fa'; g.beginPath(); g.moveTo(0, h * .74); g.quadraticCurveTo(w * .3, h * .66, w * .6, h * .73); g.quadraticCurveTo(w * .85, h * .78, w, h * .72); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+  const f = Math.floor(t * 6) % 2 && !calm, hop = i => calm ? 0 : Math.abs(Math.sin(t * 6 + i)) * px * 1.4, by = h * .78; g.fillStyle = '#c9dbe4'; for (const x of [.17, .52, .73]) g.fillRect(w * x - px * 6, by + px * 7.6, px * 12, px * 1.1);
+  drawSprite(g, 'partridge', w * .17, by - hop(1) + px * 2, px * 1.05); drawSprite(g, f ? 'chris2' : 'chris', w * .48, by - px * 2 - hop(0), px * 1.75); drawSprite(g, 'dasher', w * .78, by - hop(2) + px, px * 1.25); snow(g, w, h, t, 30, .85);
+}
+function knit() { const c = $('knit'), [g, w, h] = fit(c), P = ['..x..x..', '.xx..xx.', 'xxxxxxxx', '..xxxx..', '..xxxx..', 'xxxxxxxx', '.xx..xx.', '..x..x..'], s = 5; g.fillStyle = '#8f1420'; g.fillRect(0, 0, w, h); for (let y = 0, b = 0; y < h; y += 14 * s, b++) for (let x = b % 2 ? -8 * s : 0; x < w; x += 16 * s) { g.fillStyle = '#a92632'; P.forEach((r, j) => [...r].forEach((q, i) => { if (q === 'x') g.fillRect(x + i * s, y + j * s, s - 1, s - 1); })); for (let i = 0; i < 16; i += 2) g.fillRect(x + i * s, y + 10 * s, s - 1, s - 1); } }
+function wire() {
+  let d = 'M0 14', b = ''; const lit = S.wins.filter(Boolean).length; for (let i = 0; i < 12; i++) { const x = 16.7 + i * 33.4; d += ` Q${x} 30 ${x + 16.7} 14`; const on = !G || G.mode !== 'season' ? true : i < lit; b += `<g data-b="${i}" opacity="${on ? 1 : .28}"><rect x="${x - 3}" y="19" width="6" height="5" fill="#214d2c"/><ellipse cx="${x}" cy="30" rx="5" ry="8" fill="${['#e0202c', '#f3b90e', '#1c78c8', '#0d8a4f'][i % 4]}"/><ellipse cx="${x - 1.6}" cy="27" rx="1.3" ry="2.6" fill="#fff" opacity=".8"/></g>`; }
+  $('wire').innerHTML = `<path d="${d}" fill="none" stroke="#214d2c" stroke-width="2.4"/>${b}`;
+}
+
+/* ---------- playing ---------- */
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function trophy(k) { if (!S.tro[k]) { S.tro[k] = 1; newTro.push(k); } }
+function events() {
+  for (const [k, d] of G.ev) {
+    if (k === 'step' && open) continue;
+    if (k === 'td') { if (d.team === 0) { Snd.tune(['jingle', 'deck', 'joy', 'wish'][Math.floor(Math.random() * 4)]); buzz([60, 40, 60, 40, 200]); if (G.mode !== 'drill') S.car.td++; } else Snd.fx('miss'); }
+    else if (k === 'good') { if (d.team === 0) Snd.fx('good'); else Snd.fx('first'); }
+    else if (k === 'miss') { if (d.team === 0) Snd.fx('miss'); else Snd.fx('first'); }
+    else if (k === 'start') Snd.tune('charge'); else if (k === 'half') Snd.tune('jingle'); else if (k === 'line') pin = 0; else if (k === 'over') finish(); else Snd.fx(k);
+    if (k === 'tackle' || k === 'pick') buzz(45); if (k === 'gift') buzz(30);
+  }
+  G.ev.length = 0;
+}
+function finish() {
+  const [a, b] = G.score, w = a > b, s = G.st[0]; if (G.mode !== 'drill') S.game = null; newTro = [];
+  for (const k in G.feats) trophy(k);
+  if (G.mode === 'drill') { if (w) { trophy('drill'); S.car.drill++; } }
+  else {
+    if (s.td >= 5) trophy('five'); S.car.long = Math.max(S.car.long, s.long);
+    if (G.mode !== 'two') { if (w) { S.car.w++; S.car.streak++; S.car.best = Math.max(S.car.best, S.car.streak); trophy('win'); if (!b) trophy('shut'); if (a - b >= 21) trophy('rout'); } else { S.car.l++; S.car.streak = 0; } }
+    if (G.mode === 'season' && w) { S.wins[G.opp] = [a, b]; if (T.every((_, i) => S.wins[i])) trophy('champ'); }
+  }
+  save(); if (w) Snd.tune('wish'); else Snd.fx('miss'); setTimeout(() => go('over'), 700);
+}
+let savedAt = '';
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (open) { drawHero(now); return; }
+  if (!G) return; const was = G.phase;
+  if (G.phase !== 'over') { FB.step(G, dt); events(); }
+  if (G.phase === 'handoff' && was !== 'handoff') go('hand');
+  if ((G.phase === 'pre' || G.phase === 'pat') && G.mode !== 'drill' && savedAt !== G.phase + G.ball + G.down + G.pos + G.score + G.q + G.type) { savedAt = G.phase + G.ball + G.down + G.pos + G.score + G.q + G.type; S.game = JSON.parse(JSON.stringify(G)); save(); }
+  readouts(); field(now); const live = G.phase === 'live' && !G.msg;
+  const m = live ? (G.ctrl === 'def' ? 'Tackle him!' : G.ctrl === 'off' && FB.canPass(G) && G.rec.r === G.run.r ? 'Dasher is lined up. Press P!' : G.ctrl === 'watch' ? 'Defense at work' : G.page || G.caught ? 'Go, Chris, go!' : '') : G.msg;
+  if ($('msg').textContent !== m) $('msg').textContent = m;
+  const off = G.ctrl === 'off'; $('kP').classList.toggle('hot', off && G.phase === 'live' && FB.canPass(G) && G.rec.r === G.run.r); $('kK').classList.toggle('hot', off && (G.phase === 'pre' && G.down === 4 && (FB.canFG(G) || FB.canPunt(G)) || G.phase === 'pat' || G.phase === 'kick' && !G.kick.cpu));
+  const pl = G.ctrl === 'def' ? 'Switch' : 'Pass'; if ($('pl').textContent !== pl) $('pl').textContent = pl;
+}
+function hit(k, rep) { Snd.wake(); if (open || !G) return; if (k === 'ST' || k === 'SC') { if (!rep) { pin = k === 'ST' ? 1 : 2; Snd.fx('press'); } return; } FB.press(G, k, rep); events(); }
+
+// Arrow pad: hold to keep running, slide a thumb between arrows without lifting.
+let held = '', hid = null, delay = 0, rept = 0;
+const mark = (k, on) => { const e = document.querySelector(`[data-k="${k}"]`); if (e) e.classList.toggle('dn', on); };
+function hold(k) { if (k === held) return; release(); held = k; if (!k) return; mark(k, true); hit(k); delay = setTimeout(() => { rept = setInterval(() => hit(held, true), 135); }, 210); }
+function release() { clearTimeout(delay); clearInterval(rept); if (held) mark(held, false); held = ''; }
+const under = e => { const q = document.elementFromPoint(e.clientX, e.clientY), b = q && q.closest('#pad .k'); return b ? b.dataset.k : ''; };
+$('pad').addEventListener('pointerdown', e => { e.preventDefault(); hid = e.pointerId; try { e.target.releasePointerCapture(hid); } catch (x) {} hold(under(e)); });
+addEventListener('pointermove', e => { if (e.pointerId === hid && held) { const k = under(e); if (k && k !== held) hold(k); } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === hid) { hid = null; release(); } });
+addEventListener('blur', release);
+document.querySelectorAll('.keys [data-k]').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('dn'); hit(b.dataset.k); }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(n, () => b.classList.remove('dn')); });
+document.querySelectorAll('.k[data-k]').forEach(b => b.addEventListener('click', e => { if (e.detail === 0 && !e.pointerType) hit(b.dataset.k); }));
+const KB = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', p: 'P', k: 'K', s: 'ST', c: 'SC' };
+addEventListener('keydown', e => { Snd.wake(); if (e.key === 'Escape' && !open) return go('pause'); const k = KB[e.key] || KB[e.key.toLowerCase()]; if (!k || open || e.metaKey || e.ctrlKey) return; e.preventDefault(); if (!e.repeat) { if ('UDLR'.includes(k)) hold(k); else hit(k); } });
+addEventListener('keyup', e => { if (KB[e.key] === held) release(); });
+for (const n of ['touchend', 'click', 'pointerup']) addEventListener(n, Snd.wake, { passive: true });
+document.addEventListener('contextmenu', e => { if (e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); Snd.stop(); if (!open && G && ['live', 'kick'].includes(G.phase)) go('pause'); } });
+$('snd').onclick = () => { S.set.snd = S.set.snd ? 0 : 1; prefs(); save(); Snd.wake(); Snd.fx('press'); };
+$('menu').onclick = () => go('pause');
+function prefs() { Snd.set(!!S.set.snd); $('snd').classList.toggle('off', !S.set.snd); $('snd').setAttribute('aria-pressed', !!S.set.snd); $('snd').textContent = S.set.snd ? 'Sound' : 'Muted'; $('toy').classList.toggle('lefty', !!S.set.hand); if (G) { G.lvl = S.set.lvl; G.gifts = !!S.set.gifts; G.watch = !S.set.def; } }
+
+/* ---------- backup code: season, trophies and records as one line of text ---------- */
+const CAR = ['w', 'l', 'td', 'long', 'streak', 'best', 'drill'], num = (v, max = 99999) => Number.isInteger(v) && v >= 0 && v <= max;
+const makeCode = () => 'XMAS' + btoa(JSON.stringify([1, T.map((_, i) => S.wins[i] || 0), TROPH.map(x => S.tro[x[0]] ? 1 : 0).join(''), CAR.map(k => S.car[k] || 0)])).replace(/=+$/, '');
+function readCode(txt) {
+  try {
+    const [v, w, t, c] = JSON.parse(atob(txt.replace(/\s+/g, '').replace(/^XMAS/, '')));
+    if (v !== 1 || w.length !== 12 || !w.every(x => x === 0 || (x.length === 2 && num(x[0], 999) && num(x[1], 999))) || !/^[01]{12}$/.test(t) || c.length !== CAR.length || !c.every(x => num(x))) return false;
+    S.wins = w.map(x => x || null); S.tro = {}; TROPH.forEach((x, i) => { if (t[i] === '1') S.tro[x[0]] = 1; }); CAR.forEach((k, i) => { S.car[k] = c[i]; }); S.game = null; save(); return true;
+  } catch (e) { return false; }
+}
+let note = '';
+
+/* ---------- sheets ---------- */
+const btn = (a, l, s = '', c = '') => `<button class="b ${c}" data-a="${a}"><span>${l}</span>${s ? `<small>${s}</small>` : ''}</button>`;
+const nextDay = () => { const i = T.findIndex((_, j) => !S.wins[j]); return i < 0 ? 11 : i; };
+const LV = ['Nice', 'Naughty', 'Blizzard'];
+const SETS = [['lvl', 'Skill', LV], ['len', 'Game length', ['Short', 'Regular', 'Long']], ['def', 'When the other team has the ball', ['Watch it', 'Play defense']], ['gifts', 'Presents on the field', ['Off', 'On']], ['look', 'Players', ['Christmas', 'Old-school red dashes']], ['hand', 'Arrow keys', ['Right side', 'Left side']]];
+const arrow = '<svg viewBox="0 0 10 10"><path d="M9 5 1 .5v9z"/></svg>';
+const PAGES = {
+  home() {
+    const g = S.game, d = nextDay(), won = S.wins.filter(Boolean).length;
+    return `<canvas id="hero" role="img" aria-label="Chris runs through the snow toward candy cane goalposts"></canvas><div class="in"><h1>Merry Chris‑mas Football</h1>` +
+      (g ? btn('resume', 'Keep playing', `${g.score[0]} to ${g.score[1]}, ${g.ot ? 'overtime' : 'quarter ' + g.q}`, 'go') + btn('season', 'Twelve Days season', won + ' of 12 won') : btn('season', won ? 'Twelve Days season' : 'Start the Twelve Days', won ? won + ' of 12 won' : 'First up: ' + T[d].name, 'go')) +
+      btn('quick', 'Quick game', 'Surprise opponent') + btn('drill', 'Two-minute drill', S.car.drill ? S.car.drill + ' won' : 'Down 4, go score') + btn('two', 'Two players', 'Pass the phone') +
+      `<div class="two">${btn('how', 'How to play', '', 'dim')}${btn('tree', 'Trophy tree', '', 'dim')}${btn('sets', 'Settings', '', 'dim')}</div>${!canSave ? '<p class="tip">This browser is not letting the game save. Turn off private browsing to keep your progress.</p>' : app ? '' : '<p class="tip">Put it on your home screen before you start a season. Tap Share (or the browser menu), then Add to Home Screen. It opens full screen, works offline and keeps your progress there.</p>'}</div>`;
+  },
+  season() {
+    const d = nextDay(), all = S.wins.filter(Boolean).length === 12;
+    return `<div class="in">${btn('home', 'Back', '', 'dim')}<h2>The Twelve Days of Chris-mas</h2><p>${all ? 'You won all twelve. Play any of them again.' : 'Win a day to light a bulb and open the next one. Lose and you just try it again.'}</p>` +
+      T.map((t, i) => { const w = S.wins[i], can = i <= d; return `<div class="day ${can ? '' : 'lock'}"><canvas data-s="${t.id}"></canvas><div><b>${t.count} ${t.name}</b><span>${w ? 'Won ' + w[0] + ' to ' + w[1] : t.tag}</span></div>${can ? btn('day:' + i, w ? 'Replay' : 'Play', '', w ? 'dim' : 'go') : '<span>Locked</span>'}</div>`; }).join('') + '</div>';
+  },
+  how() {
+    return `<div class="in">${btn('home', 'Back', '', 'dim')}<h2>How to play</h2><div class="how">
+    <i class="r">${arrow}</i><p>Tap to run one yard, or hold to keep going. Up and down dodge. Run off the end of the screen and you come back on the other side, still going.</p>
+    <i>P</i><p>Pass to Dasher, the reindeer with the green bar. Get in his row, behind the blue line, then press P. The throw clears anyone close to you. On defense, P switches players.</p>
+    <i>K</i><p>Kick on 4th down. It is a field goal inside their 40, a punt from farther out. For field goals, press K again when the ball is between the posts.</p>
+    <i>ST</i><p>Shows down, field position and yards to go.</p><i>SC</i><p>Shows the score and the time.</p>
+    <canvas data-s="gift"></canvas><p>Run into a present for a surprise: a frozen defense, a broken tackle or a sleigh ride.</p>
+    <canvas data-s="chris"></canvas><p>On defense you are Chris, with the yellow bar. Run into the ball carrier, or stand in the row to pick off a pass.</p></div>
+    <p>The blue line is where the play started. Reach the yellow line for a first down. The game saves after every play.</p><p>No sound on an iPhone? Check that silent mode is off.</p></div>`;
+  },
+  tree() {
+    const P = [[165, 70], [140, 112], [188, 118], [120, 160], [165, 158], [208, 166], [98, 214], [143, 210], [190, 212], [234, 220], [118, 262], [206, 264]], c = S.car, n = TROPH.filter(x => S.tro[x[0]]).length;
+    return `<div class="in">${btn('home', 'Back', '', 'dim')}<h2>Trophy tree</h2><p>${n} of 12 ornaments hung. Record ${c.w} and ${c.l}. Touchdowns: ${c.td}. Longest play: ${c.long} yards. Best win streak: ${c.best}.</p>
+    <svg id="tree" viewBox="0 0 330 330" role="img" aria-label="Christmas tree with ${n} of 12 ornaments"><path d="M150 285h30v34h-30z" fill="#6b3f22"/><path d="M165 28 218 122H190L246 200H212L286 292H44L118 200H84L140 122H112z" fill="#0d8a4f"/><path d="M165 28 218 122H190L246 200H212L286 292H165z" fill="#0a6c3d"/><path d="M165 6l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1z" fill="${S.tro.champ ? '#ffd23f' : '#7c3a3f'}"/>${P.map((p, i) => { const on = S.tro[TROPH[i][0]]; return `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${on ? ORN[i] : '#07522f'}" stroke="${on ? '#fff' : '#2fa468'}" stroke-width="1.5"/>${on ? `<circle cx="${p[0] - 4}" cy="${p[1] - 4}" r="3" fill="#fff" opacity=".8"/>` : ''}`; }).join('')}</svg>
+    <div class="tro">${TROPH.map((x, i) => { const on = S.tro[x[0]]; return `<i style="${on ? 'background:' + ORN[i] + ';border-color:#fff' : ''}"></i><p class="${on ? '' : 'no'}"><b>${x[1]}</b><br>${x[2]}${on ? ' (done)' : ''}</p>`; }).join('')}</div></div>`;
+  },
+  sets() {
+    return `<div class="in">${btn(G && G.phase !== 'over' ? 'pause' : 'home', 'Back', '', 'dim')}<h2>Settings</h2>` + SETS.map(([k, l, o]) => `<div class="set"><b>${l}</b><div class="seg" role="group" aria-label="${l}">${o.map((x, i) => `<button data-a="set:${k}:${i}" aria-pressed="${S.set[k] === i}">${x}</button>`).join('')}</div></div>`).join('') +
+      `<p>Game length starts with the next game. Everything else changes right away.</p>${G ? '' : btn('backup', 'Back up progress', 'Or move to a new phone')}${confirmReset ? `<p>This clears your season, trophies and saved game for good.</p>${btn('wipe', 'Yes, clear it all')}${btn('keep', 'Keep everything', '', 'dim')}` : btn('reset', 'Start over from day one', '', 'dim')}</div>`;
+  },
+  backup() {
+    return `<div class="in">${btn('sets', 'Back', '', 'dim')}<h2>Back up progress</h2><p>Your season, trophies and records save on this phone by themselves. This code is a spare copy. Text it to yourself, or use it to move to a new phone.</p>
+    <textarea id="code" readonly aria-label="Your backup code">${makeCode()}</textarea>${btn('copy', 'Copy code', '', 'go')}<h2 style="font-size:24px;margin-top:10px">Use a code</h2><p>This replaces the progress on this phone.</p>
+    <textarea id="paste" aria-label="Paste a backup code" placeholder="Paste a code here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>${btn('restore', 'Load this code')}<p role="status"><b>${note}</b></p></div>`;
+  },
+  pause() { return `<div class="in" style="padding-top:12dvh"><h2>Game paused</h2><p>${FB.team(G, 0)} ${G.score[0]}, ${FB.team(G, 1)} ${G.score[1]}</p>${btn('back', 'Back to the game', '', 'go')}${btn('sets', 'Settings', LV[S.set.lvl] + ' skill')}${btn('home', 'Main menu', G.mode === 'drill' ? 'Ends this drill' : 'Picks up at your last play')}</div>`; },
+  hand() { return `<div class="in" style="padding-top:12dvh"><canvas data-s="${G.pos ? 'partridge' : 'chris'}" style="width:132px;height:132px;background:#0a0b0d;border-radius:18px"></canvas><h2>${G.pos ? 'Visitors have the ball' : 'Chris has the ball'}</h2><p>${G.pos ? 'Hand the phone to the other player. You run left.' : 'Hand the phone back to Chris. You run right.'} Score: ${G.score[0]} to ${G.score[1]}.</p>${btn('ready', 'Ready', '', 'go')}</div>`; },
+  over() {
+    const [a, b] = G.score, w = a > b, s = G.st, champ = newTro.includes('champ'), drill = G.mode === 'drill';
+    const h = champ ? 'Chris-mas Bowl champion!' : G.mode === 'two' ? (w ? 'Chris wins!' : 'Visitors win!') : w ? (drill ? 'A Chris-mas miracle!' : 'Chris wins!') : drill ? 'So close' : T[G.opp].name + ' win this one';
+    const R = [['Yards', 0, x => x.run + x.pass], ['Rushing', 0, x => x.run], ['Passing', 0, x => x.pass], ['Completions', 0, x => x.comp + '/' + x.att], ['Interceptions', 0, x => x.pick], ['Longest play', 0, x => x.long]];
+    return `<div class="in"><h2 style="margin-top:4dvh">${h}</h2><canvas data-s="${w ? 'chris' : vis()}" style="width:120px;height:120px;background:#0a0b0d;border-radius:18px;margin:auto"></canvas><div class="score"><div><b>${a}</b>${FB.team(G, 0)}</div><span>${G.ot ? 'OT' : 'Final'}</span><div><b>${b}</b>${FB.team(G, 1)}</div></div>` +
+      (champ ? '<p>All twelve days won and every bulb is lit. Merry Chris-mas, champ.</p>' : '') + (newTro.length ? `<p><b>New on the tree:</b> ${newTro.map(k => TROPH.find(x => x[0] === k)[1]).join(', ')}</p>` : '') +
+      (drill ? '' : `<div class="cmp">${R.map(r => `<span>${r[2](s[0])}</span><span>${r[0]}</span><span>${r[2](s[1])}</span>`).join('')}</div>`) +
+      (G.mode === 'season' ? (w && G.opp < 11 ? btn('day:' + (G.opp + 1), 'Next: ' + T[G.opp + 1].name, 'Day ' + (G.opp + 2), 'go') : !w ? btn('day:' + G.opp, 'Try day ' + (G.opp + 1) + ' again', '', 'go') : '') + btn('season', 'Season') : btn(G.mode, drill ? 'Run it again' : G.mode === 'two' ? 'Rematch' : 'Another game', '', 'go')) + btn('home', 'Main menu', '', 'dim') + '</div>';
+  }
+};
+function go(p) {
+  open = true; release(); Snd.stop === undefined || (p === 'over' ? 0 : Snd.stop()); const el = $('sheet'); el.hidden = false; el.innerHTML = PAGES[p]() + (p === 'home' || p === 'over' ? '<div class="flakes" aria-hidden="true">' + Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;animation-duration:${7 + i % 5 * 1.7}s;animation-delay:-${i * 1.3}s"></i>`).join('') + '</div>' : ''); el.scrollTop = 0; el.dataset.p = p;
+  el.querySelectorAll('canvas[data-s]').forEach(c => { const [g, w, h] = fit(c); drawSprite(g, c.dataset.s, w / 2, h / 2, Math.min(w, h) / 13.5); });
+  if (p === 'home') drawHero(performance.now());
+}
+function shut() { open = false; $('sheet').hidden = true; shown = ''; last = performance.now(); prefs(); wire(); if (G.lock < .4) G.lock = .4; }
+function start(mode, opp) { G = FB.create({ mode, opp, lvl: S.set.lvl, qlen: LEN[S.set.len], gifts: S.set.gifts, watch: !S.set.def }); savedAt = ''; newTro = []; if (mode !== 'drill') S.game = null; save(); shut(); }
+$('sheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; Snd.wake(); Snd.fx('press'); const [a, x, y] = b.dataset.a.split(':');
+  if (a === 'day') start('season', +x); else if (a === 'quick') start('quick', Math.floor(Math.random() * 12)); else if (a === 'drill') start('drill', Math.floor(Math.random() * 12)); else if (a === 'two') start('two', 0);
+  else if (a === 'resume') { G = JSON.parse(JSON.stringify(S.game)); G.ev = []; shut(); }
+  else if (a === 'back') shut(); else if (a === 'ready') { G.holder = G.pos; G.phase = 'pre'; shut(); }
+  else if (a === 'set') { S.set[x] = +y; prefs(); save(); const t = $('sheet').scrollTop; go('sets'); $('sheet').scrollTop = t; const f = document.querySelector(`[data-a="${b.dataset.a}"]`); if (f) f.focus({ preventScroll: true }); }
+  else if (a === 'reset' || a === 'keep') { confirmReset = a === 'reset'; const t = $('sheet').scrollTop; go('sets'); $('sheet').scrollTop = t + 200; }
+  else if (a === 'wipe') { confirmReset = false; S.wins = []; S.tro = {}; S.game = null; G = null; S.car = { w: 0, l: 0, td: 0, long: 0, streak: 0, best: 0, drill: 0 }; save(); wire(); go('home'); }
+  else if (a === 'copy') { const c = $('code'), say = m => { b.firstElementChild.textContent = m; }; c.select(); (navigator.clipboard ? navigator.clipboard.writeText(c.value) : Promise.reject()).then(() => say('Copied'), () => say(document.execCommand('copy') ? 'Copied' : 'Press and hold the code to copy')); }
+  else if (a === 'restore') { note = readCode($('paste').value) ? 'Loaded. Your season is back.' : 'That code did not work. Copy the whole thing and try again.'; wire(); go('backup'); $('sheet').scrollTop = 9999; note = ''; }
+  else if (a === 'home' || PAGES[a]) { if (a === 'home') { G = null; confirmReset = false; } go(a); }
+});
+addEventListener('resize', () => { knit(); shown = ''; });
+if (document.fonts) document.fonts.ready.then(() => { shown = ''; });
+if ('serviceWorker' in navigator && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+knit(); wire(); prefs(); go('home'); requestAnimationFrame(frame);
+}
+</script>
+</body></html>
